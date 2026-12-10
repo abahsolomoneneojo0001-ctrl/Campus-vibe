@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div align="center">
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
@@ -20,3 +21,7 @@ View your app in AI Studio: https://ai.studio/apps/21886888-1458-4619-a939-b877f
 5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
 6. Run the app on an emulator or physical device
 7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
+=======
+# Campus-vibe
+social media for higher institution students
+>>>>>>> 9a2ce539ca66da793e2360aa6682b49dcc945afb
