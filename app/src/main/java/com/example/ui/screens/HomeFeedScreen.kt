@@ -23,9 +23,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -95,6 +95,22 @@ data class ImagePlaceholderData(
   val aspectRatio: Float = 1.77f, // 16:9
   val imageUri: Uri? = null
 )
+
+private val TRENDING_HASHTAGS = listOf(
+  "#Hackathon2026",
+  "#MidtermsGrind",
+  "#CampusFest",
+  "#LibraryVibes",
+  "#FreeFoodAlert",
+  "#VarsityCup",
+  "#CampusVibe"
+)
+
+private val IMAGE_VIGNETTE_BRUSH = Brush.verticalGradient(
+  colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))
+)
+
+private val DEFAULT_IMAGE_GRADIENT_COLORS = listOf(CampusPrimary, CampusSecondary)
 
 @Composable
 fun HomeFeedScreen(
@@ -233,8 +249,9 @@ fun HomeFeedScreen(
 
   // Merge live repository posts with curated trending feed items and dynamic comments count
   val allFeedItems = remember(feedItems, repositoryPosts, commentsMap) {
+    val existingFeedIds = feedItems.mapTo(HashSet(feedItems.size)) { it.id }
     val repoFeedItems = repositoryPosts.filter { post ->
-      feedItems.none { it.id == post.id }
+      post.id !in existingFeedIds
     }.map { post ->
       val category = when (post.type) {
         PostType.PHOTO -> TrendingCategory.PHOTOS_VIBES
@@ -303,7 +320,7 @@ fun HomeFeedScreen(
       contentPadding = PaddingValues(bottom = 96.dp)
     ) {
       // 1. Welcome Greeting Header Section
-      item {
+      item(key = "greeting_header", contentType = "greeting_header") {
         WelcomeGreetingHeader(
           user = currentUser,
           campusName = selectedCampus,
@@ -313,7 +330,7 @@ fun HomeFeedScreen(
       }
 
       // 2. Search & Category Filter Pills
-      item {
+      item(key = "filter_section", contentType = "filter_section") {
         FeedFilterSection(
           selectedCategory = selectedCategory,
           onSelectCategory = { selectedCategory = it },
@@ -324,7 +341,7 @@ fun HomeFeedScreen(
 
       // 3. Scrollable List of Trending Campus Items
       if (filteredItems.isEmpty()) {
-        item {
+        item(key = "empty_feed_notice", contentType = "empty_feed_notice") {
           EmptyFeedNotice(
             onResetFilters = {
               selectedCategory = TrendingCategory.ALL
@@ -335,7 +352,14 @@ fun HomeFeedScreen(
       } else {
         items(
           items = filteredItems,
-          key = { it.id }
+          key = { it.id },
+          contentType = { item ->
+            when {
+              item.imagePlaceholder != null -> "image_card"
+              item.pollOptions != null -> "poll_card"
+              else -> "text_card"
+            }
+          }
         ) { item ->
           TrendingContentCard(
             item = item,
@@ -694,15 +718,7 @@ private fun FeedFilterSection(
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant
       )
-      listOf(
-        "#Hackathon2026",
-        "#MidtermsGrind",
-        "#CampusFest",
-        "#LibraryVibes",
-        "#FreeFoodAlert",
-        "#VarsityCup",
-        "#CampusVibe"
-      ).forEach { tag ->
+      TRENDING_HASHTAGS.forEach { tag ->
         val isSelected = searchQuery.equals(tag, ignoreCase = true)
         Surface(
           shape = RoundedCornerShape(12.dp),
@@ -732,7 +748,7 @@ private fun FeedFilterSection(
         .horizontalScroll(rememberScrollState()),
       horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-      TrendingCategory.values().forEach { category ->
+      TrendingCategory.entries.forEach { category ->
         FilterChip(
           selected = selectedCategory == category,
           onClick = { onSelectCategory(category) },
@@ -839,7 +855,9 @@ private fun TrendingContentCard(
       if (item.pollOptions != null) {
         Spacer(modifier = Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          val totalVotes = item.pollOptions.sumOf { it.second }.coerceAtLeast(1)
+          val totalVotes = remember(item.pollOptions) {
+            item.pollOptions.sumOf { it.second }.coerceAtLeast(1)
+          }
           item.pollOptions.forEach { (option, votes) ->
             val percentage = (votes * 100) / totalVotes
             Box(
@@ -921,7 +939,10 @@ private fun TrendingContentCard(
             tint = heartColor,
             modifier = Modifier
               .size(20.dp)
-              .scale(heartScale)
+              .graphicsLayer {
+                scaleX = heartScale
+                scaleY = heartScale
+              }
           )
           Spacer(modifier = Modifier.width(6.dp))
           Text(
@@ -989,12 +1010,15 @@ private fun TrendingContentCard(
  */
 @Composable
 private fun CampusImagePlaceholder(data: ImagePlaceholderData) {
+  val backgroundBrush = remember(data.gradientColors) {
+    Brush.linearGradient(colors = data.gradientColors.ifEmpty { DEFAULT_IMAGE_GRADIENT_COLORS })
+  }
   Box(
     modifier = Modifier
       .fillMaxWidth()
       .aspectRatio(data.aspectRatio)
       .clip(RoundedCornerShape(16.dp))
-      .background(Brush.linearGradient(colors = data.gradientColors.ifEmpty { listOf(CampusPrimary, CampusSecondary) })),
+      .background(backgroundBrush),
     contentAlignment = Alignment.Center
   ) {
     if (data.imageUri != null) {
@@ -1010,11 +1034,7 @@ private fun CampusImagePlaceholder(data: ImagePlaceholderData) {
     Box(
       modifier = Modifier
         .fillMaxSize()
-        .background(
-          Brush.verticalGradient(
-            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))
-          )
-        )
+        .background(IMAGE_VIGNETTE_BRUSH)
     )
 
     // Decorative Icon & Category Tag (shown if no uploaded photo or as overlay)

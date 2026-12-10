@@ -116,7 +116,7 @@ fun DiscoverScreen(
       containerColor = MaterialTheme.colorScheme.surface,
       contentColor = CampusPrimary
     ) {
-      DiscoverSubTab.values().forEach { subTab ->
+      DiscoverSubTab.entries.forEach { subTab ->
         val selected = discoverSubTab == subTab
         Tab(
           selected = selected,
@@ -141,7 +141,7 @@ fun DiscoverScreen(
         .padding(horizontal = 16.dp, vertical = 8.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-      DiscoverScope.values().forEach { scope ->
+      DiscoverScope.entries.forEach { scope ->
         val isSelected = discoverScope == scope
         FilterChip(
           selected = isSelected,
@@ -238,7 +238,11 @@ fun DiscoverScreen(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 90.dp)
       ) {
-        items(filteredStudents, key = { it.id }) { student ->
+        items(
+          items = filteredStudents,
+          key = { it.id },
+          contentType = { "student_card" }
+        ) { student ->
           StudentCard(
             student = student,
             onConnectClick = {

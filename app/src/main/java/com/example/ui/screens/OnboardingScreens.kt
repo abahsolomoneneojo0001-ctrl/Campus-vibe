@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,12 +24,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.model.StudentProfile
 import com.example.ui.CampusViewModel
@@ -130,8 +129,8 @@ fun OnboardingScreens(
                 .clip(RoundedCornerShape(24.dp))
                 .border(2.dp, CampusPrimary.copy(alpha = 0.2f), RoundedCornerShape(24.dp))
             ) {
-              Image(
-                painter = painterResource(id = R.drawable.campus_hero),
+              AsyncImage(
+                model = R.drawable.campus_hero,
                 contentDescription = "Students enjoying campus life",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()

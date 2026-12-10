@@ -24,6 +24,14 @@ import com.example.ui.CampusViewModel
 import com.example.ui.theme.CampusEmerald
 import com.example.ui.theme.CampusPrimary
 
+private val CAMPUS_OPTIONS = listOf(
+  Triple("North Lake Main Campus", "State Metropolitan University", "Metropolis · Capital State"),
+  Triple("Tech Poly Central Campus", "Tech Polytechnic Institute", "Metropolis · Capital State"),
+  Triple("City Arts Quad Campus", "City College of Arts", "Metro East · Capital State"),
+  Triple("Oceanfront Campus", "Coastal University", "Seaside City · Coastal State"),
+  Triple("Medical Sciences Annex", "Metropolitan Health Institute", "Central Metro · Capital State")
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampusSelectorDialog(
@@ -32,14 +40,6 @@ fun CampusSelectorDialog(
 ) {
   val context = LocalContext.current
   val currentCampus by viewModel.selectedCampus.collectAsState()
-
-  val campusList = listOf(
-    Triple("North Lake Main Campus", "State Metropolitan University", "Metropolis · Capital State"),
-    Triple("Tech Poly Central Campus", "Tech Polytechnic Institute", "Metropolis · Capital State"),
-    Triple("City Arts Quad Campus", "City College of Arts", "Metro East · Capital State"),
-    Triple("Oceanfront Campus", "Coastal University", "Seaside City · Coastal State"),
-    Triple("Medical Sciences Annex", "Metropolitan Health Institute", "Central Metro · Capital State")
-  )
 
   ModalBottomSheet(
     onDismissRequest = { viewModel.setShowCampusPicker(false) },
@@ -76,7 +76,11 @@ fun CampusSelectorDialog(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
       ) {
-        items(campusList) { (campusName, instName, locationDesc) ->
+        items(
+          items = CAMPUS_OPTIONS,
+          key = { it.first },
+          contentType = { "campus_option" }
+        ) { (campusName, instName, locationDesc) ->
           val isSelected = campusName == currentCampus
           Card(
             modifier = Modifier

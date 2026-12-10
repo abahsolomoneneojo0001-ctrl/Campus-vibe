@@ -13,6 +13,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -96,12 +97,29 @@ class UserRepository(private val context: Context) {
 
   /**
    * Retrieves a single user profile from Firestore by user ID.
+   * Checks local Firestore cache first to avoid blocking cold startup on network roundtrips,
+   * falling back to the server if no cached profile is available.
    */
-  suspend fun getUser(userId: String): Result<User?> {
+  suspend fun getUser(userId: String, preferCache: Boolean = true): Result<User?> {
     val docPath = "users/$userId"
     return try {
       requireUserId()
       require(userId.isNotBlank()) { "User ID cannot be blank." }
+      if (preferCache) {
+        val cachedUser = try {
+          val cachedSnap = usersCollection.document(userId).get(Source.CACHE).await()
+          if (cachedSnap.exists()) {
+            cachedSnap.toObject(User::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+          } else null
+        } catch (ce: CancellationException) {
+          throw ce
+        } catch (_: Exception) {
+          null
+        }
+        if (cachedUser != null) {
+          return Result.success(cachedUser)
+        }
+      }
       val snapshot = usersCollection.document(userId).get().await()
       val user = snapshot.toObject(User::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
       Result.success(user)

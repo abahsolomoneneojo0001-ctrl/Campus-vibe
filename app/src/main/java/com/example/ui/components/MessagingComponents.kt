@@ -3,9 +3,9 @@ package com.example.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -174,7 +174,9 @@ fun ActiveChatPane(
 
   // Automatically mark incoming messages as read when chat is visible or new messages arrive
   LaunchedEffect(conversation.studentId, conversation.messages.size) {
-    onMarkAsRead()
+    if (conversation.unreadCount > 0 || conversation.messages.any { !it.isFromMe && it.deliveryStatus != MessageDeliveryStatus.READ }) {
+      onMarkAsRead()
+    }
     if (conversation.messages.isNotEmpty()) {
       listState.animateScrollToItem(conversation.messages.lastIndex)
     }
@@ -357,7 +359,11 @@ fun ActiveChatPane(
         }
       }
 
-      items(conversation.messages, key = { it.id }) { msg ->
+      items(
+        items = conversation.messages,
+        key = { it.id },
+        contentType = { if (it.isFromMe) "outgoing_msg" else "incoming_msg" }
+      ) { msg ->
         MessageBubbleRow(
           msg = msg,
           isGroupChat = conversation.isGroupChat,
@@ -367,13 +373,14 @@ fun ActiveChatPane(
     }
 
     // Quick campus reply chips
-    LazyRow(
+    Row(
       modifier = Modifier
         .fillMaxWidth()
+        .horizontalScroll(rememberScrollState())
         .padding(horizontal = 12.dp, vertical = 4.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-      items(quickReplies) { chip ->
+      quickReplies.forEach { chip ->
         Surface(
           shape = RoundedCornerShape(14.dp),
           color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
@@ -442,9 +449,12 @@ fun ActiveChatPane(
   }
 
   if (showMembersDialog && conversation.isGroupChat) {
+    val availablePeers = remember(connectedStudents, allStudents) {
+      (connectedStudents + allStudents).distinctBy { it.id }
+    }
     GroupMembersDialog(
       conversation = conversation,
-      availablePeers = (connectedStudents + allStudents).distinctBy { it.id },
+      availablePeers = availablePeers,
       onDismiss = { showMembersDialog = false },
       onAddMembers = { peers ->
         onAddMembers(peers)

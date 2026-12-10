@@ -89,6 +89,27 @@ fun MessagesScreen(
           }
       }
 
+      val unreadCountsByFilter = remember(conversations) {
+        var total = 0
+        var direct = 0
+        var study = 0
+        var social = 0
+        conversations.forEach { conv ->
+          total += conv.unreadCount
+          when (conv.conversationType) {
+            ConversationType.DIRECT -> direct += conv.unreadCount
+            ConversationType.STUDY_GROUP -> study += conv.unreadCount
+            ConversationType.SOCIAL_GROUP -> social += conv.unreadCount
+          }
+        }
+        mapOf(
+          MessageInboxFilter.ALL to total,
+          MessageInboxFilter.DIRECT to direct,
+          MessageInboxFilter.STUDY_GROUPS to study,
+          MessageInboxFilter.SOCIAL_GROUPS to social
+        )
+      }
+
       Column(
         modifier = Modifier
           .fillMaxSize()
@@ -197,12 +218,7 @@ fun MessagesScreen(
         ) {
           MessageInboxFilter.entries.forEach { filter ->
             val selected = selectedFilter == filter
-            val countForFilter = when (filter) {
-              MessageInboxFilter.ALL -> conversations.sumOf { it.unreadCount }
-              MessageInboxFilter.DIRECT -> conversations.filter { it.conversationType == ConversationType.DIRECT }.sumOf { it.unreadCount }
-              MessageInboxFilter.STUDY_GROUPS -> conversations.filter { it.conversationType == ConversationType.STUDY_GROUP }.sumOf { it.unreadCount }
-              MessageInboxFilter.SOCIAL_GROUPS -> conversations.filter { it.conversationType == ConversationType.SOCIAL_GROUP }.sumOf { it.unreadCount }
-            }
+            val countForFilter = unreadCountsByFilter[filter] ?: 0
             FilterChip(
               selected = selected,
               onClick = { viewModel.setMessageInboxFilter(filter) },
@@ -270,7 +286,11 @@ fun MessagesScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
           ) {
-            items(filteredConversations, key = { it.studentId }) { conv ->
+            items(
+              items = filteredConversations,
+              key = { it.studentId },
+              contentType = { it.conversationType }
+            ) { conv ->
               ConversationInboxCard(
                 conv = conv,
                 onClick = { viewModel.openChat(conv) }
@@ -348,7 +368,11 @@ private fun ConnectedStudentsQuickChatStrip(
       contentPadding = PaddingValues(horizontal = 16.dp),
       horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-      items(connectedStudents, key = { it.id }) { student ->
+      items(
+        items = connectedStudents,
+        key = { it.id },
+        contentType = { "connected_student" }
+      ) { student ->
         Column(
           horizontalAlignment = Alignment.CenterHorizontally,
           modifier = Modifier

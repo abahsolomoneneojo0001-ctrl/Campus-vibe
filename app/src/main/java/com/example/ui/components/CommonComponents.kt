@@ -89,6 +89,9 @@ fun StudentAvatar(
   }
 }
 
+private val VerifiedBadgeBackgroundColor = VerifiedBadgeColor.copy(alpha = 0.12f)
+private val VerifiedBadgeBorder = androidx.compose.foundation.BorderStroke(1.dp, VerifiedBadgeColor.copy(alpha = 0.3f))
+
 @Composable
 fun VerifiedStudentBadge(
   modifier: Modifier = Modifier,
@@ -97,8 +100,8 @@ fun VerifiedStudentBadge(
   Surface(
     modifier = modifier,
     shape = RoundedCornerShape(12.dp),
-    color = VerifiedBadgeColor.copy(alpha = 0.12f),
-    border = androidx.compose.foundation.BorderStroke(1.dp, VerifiedBadgeColor.copy(alpha = 0.3f))
+    color = VerifiedBadgeBackgroundColor,
+    border = VerifiedBadgeBorder
   ) {
     Row(
       modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

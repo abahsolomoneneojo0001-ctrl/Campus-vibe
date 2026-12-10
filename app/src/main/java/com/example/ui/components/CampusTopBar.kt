@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,13 +36,17 @@ fun CampusTopBar(
   onMessagesClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-  val greeting = when {
-    hour < 12 -> "Good morning"
-    hour < 17 -> "Good afternoon"
-    else -> "Good evening"
+  val greeting = remember {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    when {
+      hour < 12 -> "Good morning"
+      hour < 17 -> "Good afternoon"
+      else -> "Good evening"
+    }
   }
-  val firstName = studentName.split(" ").firstOrNull() ?: studentName
+  val firstName = remember(studentName) {
+    studentName.substringBefore(" ").ifBlank { studentName }
+  }
 
   Surface(
     modifier = modifier.fillMaxWidth(),

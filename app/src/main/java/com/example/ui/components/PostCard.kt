@@ -2,7 +2,6 @@ package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,16 +16,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.data.model.Post
 import com.example.data.model.PostType
 import com.example.ui.theme.CampusEmerald
@@ -163,8 +163,8 @@ fun PostCard(
                 .height(210.dp)
                 .clip(RoundedCornerShape(14.dp))
             ) {
-              Image(
-                painter = painterResource(id = resId),
+              AsyncImage(
+                model = resId,
                 contentDescription = "Post photo",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -176,7 +176,7 @@ fun PostCard(
         PostType.POLL -> {
           post.pollOptions?.let { options ->
             Spacer(modifier = Modifier.height(12.dp))
-            val totalVotes = options.sumOf { it.votes }.coerceAtLeast(1)
+            val totalVotes = remember(options) { options.sumOf { it.votes }.coerceAtLeast(1) }
             val hasVoted = post.userVotedOptionId != null
 
             Column(
@@ -212,6 +212,11 @@ fun PostCard(
                   targetValue = if (hasVoted) percentage else 0f,
                   label = "pollProgress"
                 )
+                val fillColor = if (isSelected) {
+                  CampusPrimary.copy(alpha = 0.22f)
+                } else {
+                  MaterialTheme.colorScheme.surfaceVariant
+                }
 
                 Box(
                   modifier = Modifier
@@ -219,6 +224,17 @@ fun PostCard(
                     .height(44.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.surface)
+                    .drawBehind {
+                      if (hasVoted) {
+                        val width = (size.width * animatedProgress).coerceIn(0f, size.width)
+                        if (width > 0f) {
+                          drawRect(
+                            color = fillColor,
+                            size = Size(width, size.height)
+                          )
+                        }
+                      }
+                    }
                     .border(
                       width = if (isSelected) 1.5.dp else 1.dp,
                       color = if (isSelected) CampusPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
@@ -226,18 +242,6 @@ fun PostCard(
                     )
                     .clickable { onVotePoll(option.id) }
                 ) {
-                  // Progress Fill
-                  if (hasVoted) {
-                    Box(
-                      modifier = Modifier
-                        .fillMaxHeight()
-                        .fillMaxWidth(animatedProgress)
-                        .background(
-                          if (isSelected) CampusPrimary.copy(alpha = 0.22f)
-                          else MaterialTheme.colorScheme.surfaceVariant
-                        )
-                    )
-                  }
 
                   Row(
                     modifier = Modifier
@@ -396,7 +400,10 @@ fun PostCard(
             tint = heartTint,
             modifier = Modifier
               .size(20.dp)
-              .scale(heartScale)
+              .graphicsLayer {
+                scaleX = heartScale
+                scaleY = heartScale
+              }
           )
           Spacer(modifier = Modifier.width(6.dp))
           Text(

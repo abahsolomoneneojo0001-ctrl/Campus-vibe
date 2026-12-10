@@ -85,7 +85,11 @@ fun NotificationsScreen(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
       ) {
-        items(notifications, key = { it.id }) { notif ->
+        items(
+          items = notifications,
+          key = { it.id },
+          contentType = { it.type }
+        ) { notif ->
           Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),

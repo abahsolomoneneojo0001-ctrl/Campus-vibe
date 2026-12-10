@@ -96,6 +96,17 @@ val campusVibePresets = listOf(
   )
 )
 
+private val QUICK_VIBE_HASHTAGS = listOf(
+  "#CampusVibe", "#Hackathon2026", "#QuadSunset", "#LibraryVibes", "#FoodAlert"
+)
+
+private val VIBE_CATEGORIES = listOf(
+  TrendingCategory.PHOTOS_VIBES,
+  TrendingCategory.TEXT_DISCUSSIONS,
+  TrendingCategory.POLLS_QUESTIONS,
+  TrendingCategory.CAMPUS_NEWS
+)
+
 /**
  * Dialog enabling students to create and publish new 'Campus Vibe' posts with text and images
  */
@@ -290,7 +301,7 @@ fun CreateCampusVibeDialog(
                 .horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-              listOf("#CampusVibe", "#Hackathon2026", "#QuadSunset", "#LibraryVibes", "#FoodAlert").forEach { tag ->
+              QUICK_VIBE_HASHTAGS.forEach { tag ->
                 Surface(
                   shape = RoundedCornerShape(10.dp),
                   color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -328,12 +339,7 @@ fun CreateCampusVibeDialog(
                 .horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-              listOf(
-                TrendingCategory.PHOTOS_VIBES,
-                TrendingCategory.TEXT_DISCUSSIONS,
-                TrendingCategory.POLLS_QUESTIONS,
-                TrendingCategory.CAMPUS_NEWS
-              ).forEach { cat ->
+              VIBE_CATEGORIES.forEach { cat ->
                 FilterChip(
                   selected = selectedCategory == cat,
                   onClick = { selectedCategory = cat },

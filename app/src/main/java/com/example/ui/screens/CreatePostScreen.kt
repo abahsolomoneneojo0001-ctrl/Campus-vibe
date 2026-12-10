@@ -63,6 +63,18 @@ data class CampusPhotoPreset(
   val colors: List<Color>
 )
 
+private val QUICK_POST_TAGS = listOf(
+  "#CampusLife", "#Academics", "#Hackathon", "#StudyGroup",
+  "#LostAndFound", "#CampusEvents", "#FoodAlert", "#Housing"
+)
+
+private val SAMPLE_PHOTO_PRESETS = listOf(
+  CampusPhotoPreset("preset_1", "Sunset over Main Quad 🌇", "Campus Sunset", listOf(Color(0xFFE65100), Color(0xFFF57C00))),
+  CampusPhotoPreset("preset_2", "Tech Lab Demo Session 💻", "Innovation", listOf(Color(0xFF1E3A8A), Color(0xFF3B82F6))),
+  CampusPhotoPreset("preset_3", "Late Night Study Room 📚", "Library Vibe", listOf(Color(0xFF4A148C), Color(0xFF7B1FA2))),
+  CampusPhotoPreset("preset_4", "Quad Food Festival 🍕", "Food & Vibes", listOf(Color(0xFF004D40), Color(0xFF00796B)))
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreatePostScreen(
@@ -111,17 +123,8 @@ fun CreatePostScreen(
     }
   }
 
-  val quickTags = listOf(
-    "#CampusLife", "#Academics", "#Hackathon", "#StudyGroup",
-    "#LostAndFound", "#CampusEvents", "#FoodAlert", "#Housing"
-  )
-
-  val samplePresets = listOf(
-    CampusPhotoPreset("preset_1", "Sunset over Main Quad 🌇", "Campus Sunset", listOf(Color(0xFFE65100), Color(0xFFF57C00))),
-    CampusPhotoPreset("preset_2", "Tech Lab Demo Session 💻", "Innovation", listOf(Color(0xFF1E3A8A), Color(0xFF3B82F6))),
-    CampusPhotoPreset("preset_3", "Late Night Study Room 📚", "Library Vibe", listOf(Color(0xFF4A148C), Color(0xFF7B1FA2))),
-    CampusPhotoPreset("preset_4", "Quad Food Festival 🍕", "Food & Vibes", listOf(Color(0xFF004D40), Color(0xFF00796B)))
-  )
+  val quickTags = QUICK_POST_TAGS
+  val samplePresets = SAMPLE_PHOTO_PRESETS
 
   // Validation function
   fun validateForm(): Boolean {
@@ -386,7 +389,7 @@ fun CreatePostScreen(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
       ) {
-        CreateMode.values().forEach { mode ->
+        CreateMode.entries.forEach { mode ->
           val isSelected = currentMode == mode
           val buttonTag = when (mode) {
             CreateMode.TEXT -> "post_type_text"

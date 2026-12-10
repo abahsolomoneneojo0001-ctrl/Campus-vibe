@@ -1139,12 +1139,16 @@ private fun InterestsSelectionStep(
 
       Spacer(modifier = Modifier.height(18.dp))
 
+      val chunked = remember(availableInterests) { availableInterests.chunked(2) }
       LazyColumn(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.weight(1f, fill = false)
       ) {
-        val chunked = availableInterests.chunked(2)
-        items(chunked.size) { index ->
+        items(
+          count = chunked.size,
+          key = { index -> index },
+          contentType = { "interest_row" }
+        ) { index ->
           val rowItems = chunked[index]
           Row(
             modifier = Modifier.fillMaxWidth(),

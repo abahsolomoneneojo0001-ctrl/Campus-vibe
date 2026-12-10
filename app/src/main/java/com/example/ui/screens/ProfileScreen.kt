@@ -35,6 +35,17 @@ import com.example.ui.theme.CampusEmerald
 import com.example.ui.theme.CampusPrimary
 import com.example.ui.theme.CampusSecondary
 
+private val PROFILE_BANNER_BRUSH = Brush.horizontalGradient(
+  listOf(CampusPrimary, Color(0xFF8B5CF6), CampusSecondary)
+)
+
+private val CAMPUS_BADGES = listOf(
+  Triple("🎓 Verified Student", "Verified via Institutional Email (.edu)", CampusPrimary),
+  Triple("🔥 Campus Spark", "Active in 10+ campus discussions", CampusSecondary),
+  Triple("🤝 Networker", "Connected with 100+ institution peers", CampusEmerald),
+  Triple("🏆 Event Enthusiast", "RSVP'd to 5+ campus events", CampusAmber)
+)
+
 @Composable
 fun ProfileScreen(
   viewModel: CampusViewModel,
@@ -62,11 +73,7 @@ fun ProfileScreen(
             modifier = Modifier
               .fillMaxWidth()
               .height(130.dp)
-              .background(
-                Brush.horizontalGradient(
-                  listOf(CampusPrimary, Color(0xFF8B5CF6), CampusSecondary)
-                )
-              )
+              .background(PROFILE_BANNER_BRUSH)
           )
 
           // Avatar overlapping banner
@@ -445,14 +452,7 @@ fun ProfileScreen(
                 .padding(16.dp),
               verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-              val badges = listOf(
-                Triple("🎓 Verified Student", "Verified via Institutional Email (.edu)", CampusPrimary),
-                Triple("🔥 Campus Spark", "Active in 10+ campus discussions", CampusSecondary),
-                Triple("🤝 Networker", "Connected with 100+ institution peers", CampusEmerald),
-                Triple("🏆 Event Enthusiast", "RSVP'd to 5+ campus events", CampusAmber)
-              )
-
-              badges.forEach { (title, desc, color) ->
+              CAMPUS_BADGES.forEach { (title, desc, color) ->
                 Card(
                   modifier = Modifier.fillMaxWidth(),
                   shape = RoundedCornerShape(14.dp),

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -107,7 +108,7 @@ class CampusViewModel(
   val selectedCampus: StateFlow<String> = repository.selectedCampus
 
   val connectedStudents: StateFlow<List<DiscoverStudent>> = discoverStudents
-    .combine(currentUser) { students, _ -> students.filter { it.isConnected } }
+    .map { students -> students.filter { it.isConnected } }
     .stateIn(
       scope = viewModelScope,
       started = SharingStarted.Eagerly,

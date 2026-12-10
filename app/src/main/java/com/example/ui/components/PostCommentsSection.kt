@@ -42,6 +42,8 @@ data class ReplyTarget(
   val authorName: String
 )
 
+private val QUICK_COMMENT_EMOJIS = listOf("🔥", "👏", "💯", "🙌", "❤️", "😂")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostCommentsSheet(
@@ -96,7 +98,9 @@ fun PostCommentsSheet(
               modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            val totalComments = comments.sumOf { 1 + it.replies.size }
+            val totalComments = remember(comments) {
+              comments.sumOf { 1 + it.replies.size }
+            }
             Text(
               text = "Comments ($totalComments)",
               fontSize = 18.sp,
@@ -195,7 +199,11 @@ fun PostCommentsSheet(
             contentPadding = PaddingValues(top = 10.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
           ) {
-            items(items = comments, key = { it.id }) { parentComment ->
+            items(
+              items = comments,
+              key = { it.id },
+              contentType = { "parent_comment" }
+            ) { parentComment ->
               ParentCommentItem(
                 comment = parentComment,
                 onLikeClick = { onToggleLikeComment(parentComment.id) },
@@ -281,7 +289,7 @@ fun PostCommentsSheet(
             .padding(horizontal = 16.dp, vertical = 4.dp),
           horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-          listOf("🔥", "👏", "💯", "🙌", "❤️", "😂").forEach { emoji ->
+          QUICK_COMMENT_EMOJIS.forEach { emoji ->
             Surface(
               shape = RoundedCornerShape(8.dp),
               color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),

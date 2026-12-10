@@ -56,7 +56,7 @@ fun EventsScreen(
         .padding(horizontal = 16.dp, vertical = 8.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-      EventFilter.values().forEach { filter ->
+      EventFilter.entries.forEach { filter ->
         val isSelected = eventFilter == filter
         FilterChip(
           selected = isSelected,
@@ -81,7 +81,11 @@ fun EventsScreen(
       modifier = Modifier.fillMaxSize(),
       contentPadding = PaddingValues(bottom = 90.dp)
     ) {
-      items(filteredEvents, key = { it.id }) { event ->
+      items(
+        items = filteredEvents,
+        key = { it.id },
+        contentType = { if (it.imageRes != null) "event_with_image" else "event_text" }
+      ) { event ->
         EventCard(
           event = event,
           onRsvpClick = {

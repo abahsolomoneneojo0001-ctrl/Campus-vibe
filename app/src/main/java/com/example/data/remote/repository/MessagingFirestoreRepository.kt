@@ -19,10 +19,12 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
@@ -48,6 +50,12 @@ class MessagingFirestoreRepository(
   companion object {
     const val CONVERSATIONS_COLLECTION = "conversations"
     const val MESSAGES_SUBCOLLECTION = "messages"
+
+    private val timeFormatThreadLocal = object : ThreadLocal<SimpleDateFormat>() {
+      override fun initialValue(): SimpleDateFormat {
+        return SimpleDateFormat("h:mm a", Locale.getDefault())
+      }
+    }
   }
 
   private fun requireUserId(): String {
@@ -80,6 +88,7 @@ class MessagingFirestoreRepository(
             .map { it.toDomainConversation(uid) }
           Result.success(mapped)
         }
+        .flowOn(Dispatchers.Default)
         .catch { error ->
           val firestoreError = error.findFirestoreException()
           if (firestoreError == null && error is CancellationException) throw error
@@ -116,6 +125,7 @@ class MessagingFirestoreRepository(
             .map { it.toDomainMessage(uid) }
           Result.success(messages)
         }
+        .flowOn(Dispatchers.Default)
         .catch { error ->
           val firestoreError = error.findFirestoreException()
           if (firestoreError == null && error is CancellationException) throw error
@@ -427,6 +437,7 @@ class MessagingFirestoreRepository(
 
   private fun formatMillisLabel(millis: Long): String {
     if (millis <= 0L) return "Just now"
-    return SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(millis))
+    val formatter = timeFormatThreadLocal.get() ?: SimpleDateFormat("h:mm a", Locale.getDefault())
+    return formatter.format(Date(millis))
   }
 }
