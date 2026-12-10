@@ -127,8 +127,8 @@ fun VerifiedStudentBadge(
 @Composable
 fun CampusLocationPill(
   campus: String,
-  onClick: (() -> Unit)? = null,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  onClick: (() -> Unit)? = null
 ) {
   Surface(
     modifier = modifier.clickable(enabled = onClick != null) { onClick?.invoke() },

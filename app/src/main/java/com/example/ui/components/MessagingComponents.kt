@@ -42,8 +42,8 @@ import com.example.ui.theme.OnlineGreen
 @Composable
 fun ConversationAvatar(
   conversation: Conversation,
-  size: Dp = 50.dp,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  size: Dp = 50.dp
 ) {
   when (conversation.conversationType) {
     ConversationType.DIRECT -> {

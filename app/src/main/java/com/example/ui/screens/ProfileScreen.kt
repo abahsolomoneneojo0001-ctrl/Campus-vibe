@@ -54,7 +54,7 @@ fun ProfileScreen(
   val context = LocalContext.current
   val user by viewModel.currentUser.collectAsState()
   val showEditDialog by viewModel.showEditProfileDialog.collectAsState()
-  var selectedTab by remember { mutableStateOf(0) } // 0: Info & Bio, 1: Privacy & Settings, 2: Badges
+  var selectedTab by remember { mutableIntStateOf(0) } // 0: Info & Bio, 1: Privacy & Settings, 2: Badges
 
   Column(
     modifier = modifier

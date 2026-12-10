@@ -228,8 +228,7 @@ class CampusFirestoreRepositoryImpl(
       profileMap["createdAt"] = FieldValue.serverTimestamp()
     }
 
-    docRef.set(profileMap, SetOptions.merge()).awaitTask()
-    Unit
+    docRef.set(profileMap, SetOptions.merge()).awaitTask().run { Unit }
   }
 
   override suspend fun updateUserProfileFields(
@@ -246,7 +245,7 @@ class CampusFirestoreRepositoryImpl(
       .document(userId)
       .update(mutableUpdates)
       .awaitTask()
-    Unit
+      .run { Unit }
   }
 
   override suspend fun deleteUserProfile(userId: String): Result<Unit> = runCatching {
@@ -255,7 +254,7 @@ class CampusFirestoreRepositoryImpl(
       .document(userId)
       .delete()
       .awaitTask()
-    Unit
+      .run { Unit }
   }
 
   // =========================================================================
@@ -403,8 +402,7 @@ class CampusFirestoreRepositoryImpl(
       "updatedAt" to FieldValue.serverTimestamp()
     )
 
-    docRef.update(eventMap).awaitTask()
-    Unit
+    docRef.update(eventMap).awaitTask().run { Unit }
   }
 
   override suspend fun toggleEventRsvp(
@@ -430,8 +428,7 @@ class CampusFirestoreRepositoryImpl(
       )
     }
 
-    docRef.update(updates).awaitTask()
-    Unit
+    docRef.update(updates).awaitTask().run { Unit }
   }
 
   override suspend fun deleteCampusEvent(eventId: String): Result<Unit> = runCatching {
@@ -440,6 +437,6 @@ class CampusFirestoreRepositoryImpl(
       .document(eventId)
       .delete()
       .awaitTask()
-    Unit
+      .run { Unit }
   }
 }

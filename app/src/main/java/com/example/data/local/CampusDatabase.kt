@@ -39,7 +39,7 @@ abstract class CampusDatabase : RoomDatabase() {
           CampusDatabase::class.java,
           "campus_vibe.db"
         )
-          .fallbackToDestructiveMigration()
+          .fallbackToDestructiveMigration(dropAllTables = false)
           .build()
         INSTANCE = instance
         instance

@@ -42,6 +42,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.example.data.model.StudentProfile
 import com.example.data.model.User
@@ -1247,6 +1248,8 @@ fun attemptSilentAutoSignIn(
       } else {
         onUnauthenticated()
       }
+    } catch (e: NoCredentialException) {
+      onUnauthenticated()
     } catch (e: Exception) {
       onUnauthenticated()
     }
@@ -1289,6 +1292,9 @@ fun performGoogleSignIn(
     } catch (e: GetCredentialCancellationException) {
       Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
       onAuthCancelled()
+    } catch (e: NoCredentialException) {
+      Log.w("Auth", "No Google credential is available", e)
+      onAuthError("No Google account is available for sign-in")
     } catch (e: Exception) {
       Log.e("Auth", "Google Sign-In failed", e)
       onAuthError(e.localizedMessage ?: "Sign-in failed")
