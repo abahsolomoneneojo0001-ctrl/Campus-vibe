@@ -1,0 +1,236 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // Entity Validators
+    function isValidUser(data) {
+      return data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 100
+        && data.university is string && data.university.size() > 0 && data.university.size() <= 200
+        && data.department is string && data.department.size() > 0 && data.department.size() <= 100
+        && (!('interests' in data) || isBoundedStringList(data.interests, 30))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 500))
+        && (!('faculty' in data) || (data.faculty is string && data.faculty.size() <= 150))
+        && (!('level' in data) || (data.level is string && data.level.size() <= 60))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidConversation(data) {
+      return data.conversationType in ['DIRECT', 'STUDY_GROUP', 'SOCIAL_GROUP']
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+        && data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128
+        && isBoundedStringList(data.memberIds, 50)
+        && data.memberIds.size() >= 1
+        && (!('description' in data) || (data.description is string && data.description.size() <= 300))
+        && (!('topic' in data) || (data.topic is string && data.topic.size() <= 100))
+        && (!('institution' in data) || (data.institution is string && data.institution.size() <= 150))
+        && (!('department' in data) || (data.department is string && data.department.size() <= 100))
+        && (!('memberNames' in data) || data.memberNames is map)
+        && (!('lastMessage' in data) || (data.lastMessage is string && data.lastMessage.size() <= 2000))
+        && (!('lastMessageSenderId' in data) || (data.lastMessageSenderId is string && data.lastMessageSenderId.size() <= 128))
+        && (!('lastMessageSenderName' in data) || (data.lastMessageSenderName is string && data.lastMessageSenderName.size() <= 100))
+        && (!('lastMessageStatus' in data) || data.lastMessageStatus in ['SENDING', 'SENT', 'DELIVERED', 'READ'])
+        && (!('lastMessageReadBy' in data) || isBoundedStringList(data.lastMessageReadBy, 50))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data) {
+      return data.conversationId is string && data.conversationId.size() > 0 && data.conversationId.size() <= 128
+        && data.senderId is string && data.senderId.size() > 0 && data.senderId.size() <= 128
+        && data.senderName is string && data.senderName.size() > 0 && data.senderName.size() <= 100
+        && (!('senderAvatarKey' in data) || (data.senderAvatarKey is string && data.senderAvatarKey.size() <= 60))
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 2000
+        && isBoundedStringList(data.memberIds, 50)
+        && data.memberIds.size() >= 1
+        && data.deliveryStatus in ['SENDING', 'SENT', 'DELIVERED', 'READ']
+        && isBoundedStringList(data.readBy, 50)
+        && (!('readByNames' in data) || isBoundedStringList(data.readByNames, 50))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCampusEvent(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 150
+        && data.organizer is string && data.organizer.size() > 0 && data.organizer.size() <= 120
+        && data.organizerId is string && data.organizerId.size() > 0 && data.organizerId.size() <= 128
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 60
+        && data.campus is string && data.campus.size() > 0 && data.campus.size() <= 120
+        && (!('organizerAvatarKey' in data) || (data.organizerAvatarKey is string && data.organizerAvatarKey.size() <= 60))
+        && (!('dateDisplay' in data) || (data.dateDisplay is string && data.dateDisplay.size() <= 80))
+        && (!('timeDisplay' in data) || (data.timeDisplay is string && data.timeDisplay.size() <= 80))
+        && (!('venue' in data) || (data.venue is string && data.venue.size() <= 150))
+        && (!('institution' in data) || (data.institution is string && data.institution.size() <= 150))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
+        && (!('attendeeCount' in data) || (data.attendeeCount is int && data.attendeeCount >= 0))
+        && (!('attendees' in data) || isBoundedStringList(data.attendees, 500))
+        && (!('priceTag' in data) || (data.priceTag is string && data.priceTag.size() <= 80))
+        && (!('tags' in data) || isBoundedStringList(data.tags, 20))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // Users Collection (PII isolated strictly to owning user)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      allow create: if isOwner(userId)
+                    && isValidId(userId)
+                    && incoming().userId == request.auth.uid
+                    && incoming().keys().hasAll(['userId', 'displayName', 'university', 'department', 'createdAt', 'updatedAt'])
+                    && incoming().keys().hasOnly(['userId', 'email', 'displayName', 'university', 'department', 'faculty', 'level', 'interests', 'bio', 'avatarUrl', 'createdAt', 'updatedAt'])
+                    && isValidUser(incoming());
+
+      allow update: if isOwner(userId)
+                    && isValidId(userId)
+                    && incoming().userId == existing().userId
+                    && incoming().createdAt == existing().createdAt
+                    && isValidUser(incoming())
+                    && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'university', 'department', 'faculty', 'level', 'interests', 'bio', 'avatarUrl', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Conversations Collection (Direct chats & Study/Social group chats)
+    match /conversations/{conversationId} {
+      allow get: if isSignedIn() && isValidId(conversationId) && request.auth.uid in existing().memberIds;
+      allow list: if isSignedIn() && request.auth.uid in existing().memberIds;
+
+      allow create: if isSignedIn()
+                    && isValidId(conversationId)
+                    && incoming().createdBy == request.auth.uid
+                    && request.auth.uid in incoming().memberIds
+                    && incoming().keys().hasAll(['conversationType', 'title', 'createdBy', 'memberIds', 'createdAt', 'updatedAt'])
+                    && incoming().keys().hasOnly(['conversationType', 'title', 'description', 'topic', 'institution', 'department', 'createdBy', 'memberIds', 'memberNames', 'lastMessage', 'lastMessageSenderId', 'lastMessageSenderName', 'lastMessageStatus', 'lastMessageReadBy', 'createdAt', 'updatedAt'])
+                    && isValidConversation(incoming());
+
+      allow update: if isSignedIn()
+                    && isValidId(conversationId)
+                    && request.auth.uid in existing().memberIds
+                    && incoming().createdBy == existing().createdBy
+                    && incoming().createdAt == existing().createdAt
+                    && isValidConversation(incoming())
+                    && (
+                      // Action 1: Member sends a message & updates conversation preview
+                      (
+                        incoming().lastMessageSenderId == request.auth.uid &&
+                        incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageSenderId', 'lastMessageSenderName', 'lastMessageStatus', 'lastMessageReadBy', 'updatedAt'])
+                      ) ||
+                      // Action 2: Participant marks latest message as read (read receipt)
+                      (
+                        request.auth.uid in incoming().lastMessageReadBy &&
+                        incoming().lastMessageStatus == 'READ' &&
+                        incoming().diff(existing()).affectedKeys().hasOnly(['lastMessageReadBy', 'lastMessageStatus', 'updatedAt'])
+                      ) ||
+                      // Action 3: Group member adds peers to a Study/Social group
+                      (
+                        existing().conversationType in ['STUDY_GROUP', 'SOCIAL_GROUP'] &&
+                        request.auth.uid in incoming().memberIds &&
+                        incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'memberNames', 'updatedAt'])
+                      )
+                    );
+
+      allow delete: if isSignedIn() && isValidId(conversationId) && existing().createdBy == request.auth.uid;
+
+      // Messages Subcollection (Flat authorization via denormalized memberIds + read receipts)
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(conversationId) && isValidId(messageId) && request.auth.uid in existing().memberIds;
+        allow list: if isSignedIn() && isValidId(conversationId) && request.auth.uid in existing().memberIds;
+
+        allow create: if isSignedIn()
+                      && isValidId(conversationId)
+                      && isValidId(messageId)
+                      && incoming().conversationId == conversationId
+                      && incoming().senderId == request.auth.uid
+                      && request.auth.uid in incoming().memberIds
+                      && incoming().keys().hasAll(['conversationId', 'senderId', 'senderName', 'text', 'memberIds', 'deliveryStatus', 'readBy', 'createdAt', 'updatedAt'])
+                      && incoming().keys().hasOnly(['conversationId', 'senderId', 'senderName', 'senderAvatarKey', 'text', 'memberIds', 'deliveryStatus', 'readBy', 'readByNames', 'createdAt', 'updatedAt'])
+                      && isValidChatMessage(incoming())
+                      && exists(/databases/$(database)/documents/conversations/$(conversationId))
+                      && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.memberIds;
+
+        allow update: if isSignedIn()
+                      && isValidId(conversationId)
+                      && isValidId(messageId)
+                      && request.auth.uid in existing().memberIds
+                      && incoming().conversationId == existing().conversationId
+                      && incoming().senderId == existing().senderId
+                      && incoming().text == existing().text
+                      && incoming().createdAt == existing().createdAt
+                      && request.auth.uid in incoming().readBy
+                      && incoming().deliveryStatus == 'READ'
+                      && isValidChatMessage(incoming())
+                      && incoming().diff(existing()).affectedKeys().hasOnly(['readBy', 'readByNames', 'deliveryStatus', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(conversationId) && isValidId(messageId) && existing().senderId == request.auth.uid;
+      }
+    }
+
+    // Campus Events Collection
+    match /events/{eventId} {
+      allow get: if isSignedIn() && isValidId(eventId);
+      allow list: if isSignedIn() && (existing().organizerId == request.auth.uid || request.auth.uid in existing().attendees);
+
+      allow create: if isSignedIn()
+                    && isValidId(eventId)
+                    && incoming().organizerId == request.auth.uid
+                    && incoming().keys().hasAll(['title', 'organizer', 'organizerId', 'category', 'campus', 'createdAt', 'updatedAt'])
+                    && isValidCampusEvent(incoming());
+
+      allow update: if isSignedIn()
+                    && isValidId(eventId)
+                    && incoming().organizerId == existing().organizerId
+                    && incoming().createdAt == existing().createdAt
+                    && isValidCampusEvent(incoming())
+                    && (
+                      (
+                        existing().organizerId == request.auth.uid &&
+                        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'organizer', 'category', 'dateDisplay', 'timeDisplay', 'venue', 'campus', 'institution', 'description', 'priceTag', 'tags', 'updatedAt'])
+                      ) ||
+                      (
+                        incoming().diff(existing()).affectedKeys().hasOnly(['attendees', 'attendeeCount', 'updatedAt'])
+                      )
+                    );
+
+      allow delete: if isSignedIn() && isValidId(eventId) && existing().organizerId == request.auth.uid;
+    }
+  }
+}

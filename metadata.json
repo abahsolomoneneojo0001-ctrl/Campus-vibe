@@ -1,0 +1,6 @@
+{
+  "name": "CampusVibe",
+  "description": "A modern social mobile network for university, polytechnic, and college students to discover peers, make friends, find events, share campus vibes, and connect.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
